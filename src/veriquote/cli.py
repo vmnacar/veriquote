@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Optional
 
 import typer
 
 from . import __version__
-from .backends import EmbeddingBackend, FuzzyBackend, OllamaBackend, get_backend
-from .config import Config, load_config
+from .backends import EmbeddingBackend, FuzzyBackend, OllamaBackend
+from .config import load_config
 from .report import render_html, render_json, render_markdown
 from .pipeline import verify_draft
 from .sources import SourceResolver, numeric_map_from_keys, parse_bibtex_keys

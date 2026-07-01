@@ -103,7 +103,7 @@ def render_json(report: Report, indent: int = 2) -> str:
 def render_markdown(report: Report) -> str:
     s = report.summary
     lines: list[str] = []
-    lines.append(f"# VeriQuote report")
+    lines.append("# VeriQuote report")
     lines.append("")
     lines.append(f"- Draft: `{report.draft_path}`")
     lines.append(f"- Backend: `{report.backend}`")

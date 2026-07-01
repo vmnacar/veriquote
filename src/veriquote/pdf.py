@@ -46,12 +46,18 @@ def _load_pdf_pages(path: Path) -> list[Page]:
     import fitz  # PyMuPDF, imported locally so text sources need no PDF engine
 
     pages: list[Page] = []
-    # fitz.open validates the header; a corrupt PDF raises, which the caller maps
-    # to a friendly error rather than a crash.
-    with fitz.open(str(path)) as doc:
-        for index, page in enumerate(doc, start=1):
-            text = page.get_text("text")
-            pages.append(Page(number=index, text=text))
+    # A corrupt or non PDF file makes PyMuPDF raise (for example FileDataError,
+    # which is a RuntimeError). Convert any read failure into a ValueError so the
+    # caller can report it as a friendly warning instead of crashing the run.
+    try:
+        with fitz.open(str(path)) as doc:
+            for index, page in enumerate(doc, start=1):
+                text = page.get_text("text")
+                pages.append(Page(number=index, text=text))
+    except ValueError:
+        raise
+    except Exception as exc:  # PyMuPDF errors are not a stable exception type
+        raise ValueError(f"could not read PDF {path.name}: {exc}") from exc
     if not pages:
         pages = [Page(number=1, text="")]
     return pages

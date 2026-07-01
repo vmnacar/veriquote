@@ -29,3 +29,12 @@ def test_unsupported_extension(tmp_path):
 def test_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_source("ghost", tmp_path / "ghost.pdf", max_bytes=10_000)
+
+
+def test_corrupt_pdf_raises_valueerror(tmp_path):
+    # A file with a .pdf name but garbage content must raise ValueError, not a
+    # raw PyMuPDF error, so the pipeline can report it as a warning.
+    bad = tmp_path / "broken.pdf"
+    bad.write_bytes(b"this is not a valid pdf at all")
+    with pytest.raises(ValueError):
+        load_source("broken", bad, max_bytes=10_000)

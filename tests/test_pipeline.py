@@ -42,6 +42,20 @@ def test_report_flags_problems(draft_file, sources_dir):
     assert report.red_count >= 1
 
 
+def test_corrupt_pdf_source_is_handled_gracefully(tmp_path):
+    # A corrupt cited PDF must not crash the run: the item becomes unresolved and
+    # a warning is emitted.
+    sources = tmp_path / "sources"
+    sources.mkdir()
+    (sources / "smith2020.pdf").write_bytes(b"garbage, not a pdf")
+    draft = tmp_path / "draft.md"
+    draft.write_text('A claim "with a quote" here [@smith2020].\n', encoding="utf-8")
+    resolver = SourceResolver([str(sources)])
+    report, warnings = verify_draft(draft, resolver, Config())
+    assert any(it.verdict == Verdict.UNRESOLVED for it in report.items)
+    assert any("could not load source" in w or "could not read PDF" in w for w in warnings)
+
+
 def test_max_items_truncation(draft_file, sources_dir):
     resolver = SourceResolver([str(sources_dir)])
     cfg = Config(max_items=1)
